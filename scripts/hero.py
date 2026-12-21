@@ -1,7 +1,7 @@
-"""One animated SVG: gold ASCII marble banner + tagline + live contribution graph, with a ripple
+"""One animated SVG: holographic ASCII marble banner + tagline + live contribution graph, with a ripple
 travelling left->right through the marble (including beneath the graph).
 Stdlib only, so the hourly GitHub Action can run it.
-Usage: python hero.py <username> <out.svg>   (LEVELS_FILE + TOTAL env for offline testing)"""
+Usage: python hero.py <username> <out.svg> [<still.svg>]   (LEVELS_FILE + TOTAL env for offline testing)"""
 import datetime as dt, html, json, math, os, re, sys, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,7 +13,7 @@ def data(name):
     for p in (os.path.join(HERE, name), os.path.join(HERE, '..', 'assets', name)):
         if os.path.exists(p): return json.load(open(p))
     raise FileNotFoundError(name)
-M = data('marble.json'); FONTS = data('fonts.json'); GLOW = data('glow.json')['b64']
+M = data('marble.json'); FONTS = data('fonts.json')
 tokscale = ElementTree.parse(Path(HERE).parent / 'assets' / 'tokscale.svg')
 metrics = {node.get('id'): node.text for node in tokscale.iter() if node.get('id') in {'tokens', 'rank'}}
 
@@ -46,20 +46,12 @@ weeks = ((end - start).days // 7) + 1
 
 # ---------- layout (character grid, 10 x 19 px cells) ----------
 COLS, CW, CH = 120, 10, 19
-ORIGINAL_ROWS = 34
 ROWS = len(M['v'])
 W, H = COLS * CW, ROWS * CH
 TR = 16                      # tagline row
 G_BOX = 20 * CH + 6          # graph box top (title sits just above)
 PITCH, CELL = 19, 15
 L0, L1 = 7, COLS - 7
-RAMP = [(0, (44, 26, 2)), (0.30, (120, 76, 6)), (0.55, (206, 146, 18)), (0.74, (250, 196, 44)), (0.87, (255, 228, 120)), (0.95, (255, 246, 206)), (1, (255, 255, 255))]
-def gold(x):
-    x = max(0.0, min(1.0, x))
-    for (p, a), (q, b) in zip(RAMP, RAMP[1:]):
-        if x <= q:
-            f = (x - p) / (q - p); return '#%02x%02x%02x' % tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
-    return '#ffffff'
 GLYPHS = " .,:;-~=+*x%#&8@"
 
 # dim the marble behind the tagline band and the graph block (soft edges)
@@ -74,50 +66,59 @@ def dimk(r, c):
 def marble(r, c):
     return M['v'][r][c] * dimk(r, c)
 
-def mix(a, b, t):
-    a = [int(a[i:i+2], 16) for i in (1, 3, 5)]; b = [int(b[i:i+2], 16) for i in (1, 3, 5)]
-    return '#%02x%02x%02x' % tuple(int(a[i] + (b[i] - a[i]) * max(0, min(1, t))) for i in range(3))
-THEMES = {
-  'dark': dict(glyph=lambda t: gold(0.28 + 0.80 * t ** 0.8), bg='#050301', panel='#070402', title='#fff6dc', tag='#ffd35c',
-               rule='#7a5208', stroke='#5a3d0a', label='#e8c46a', label2='#c89b3c', lv0s='#3a2a0e',
-               lv=['#21180b', '#6b4708', '#b8800e', '#f2b82a', '#ffe9a0']),
-  'light': dict(light=True, glyph=lambda t: mix('#f1e2b8', '#d69a12', t ** 0.9), bg='#ffffff', panel='#ffffff', title='#3a2604', tag='#b07a0c',
-               rule='#c9a55a', stroke='#d9c08a', label='#7a5a1e', label2='#8a6a2a', lv0s='#e6dcc2',
-               lv=['#f5f0e4', '#ecc96a', '#d9a21e', '#a8740c', '#5e3d05']),
-}
-def render(P, OUT):
+PALETTE = dict(
+    bg='#040507', panel='#090b11', title='#f3f5ff', tag='#ceddf6',
+    rule='#59667e', stroke='#3f4b61', label='#c2cede', label2='#96a7c2', lv0s='#283244',
+    lv=['#171c28', '#374a6b', '#536aaa', '#8c91eb', '#d6f6fb'],
+)
+GLYPH_OPACITY = (0.603, 0.686, 0.756, 0.808, 0.838, 0.852, 0.858, 0.859, 0.86, 0.86, 0.86, 0.86, 0.94, 1)
+FOIL_STOPS = (
+    ('0', '#505b70'), ('0.057', '#68798d'), ('0.1', '#7c8bb0'), ('0.143', '#9d9bea'),
+    ('0.174', '#c6b1ff'), ('0.204', '#edaefa'), ('0.228', '#fff0fe'), ('0.247', '#fafcff'),
+    ('0.264', '#d8f6ff'), ('0.293', '#78e0ff'), ('0.329', '#80f0dc'), ('0.366', '#87adc7'),
+    ('0.414', '#59667f'), ('0.478', '#65728a'), ('0.527', '#8e8bac'), ('0.559', '#cf9cdb'),
+    ('0.588', '#ffb9d8'), ('0.616', '#fed1b5'), ('0.643', '#ffe8be'), ('0.666', '#fff8e5'),
+    ('0.683', '#fffdf5'), ('0.714', '#cdfaff'), ('0.743', '#84d9ff'), ('0.778', '#8aa9e4'),
+    ('0.821', '#9196c0'), ('0.867', '#a58cc9'), ('0.921', '#767d9d'), ('1', '#505b70'),
+)
+
+def foil(id_, animated=False):
+    stops = ''.join(f'<stop offset="{offset}" stop-color="{color}"/>' for offset, color in FOIL_STOPS)
+    travel = '<animateTransform attributeName="gradientTransform" type="translate" values="0 0;536 236" dur="8s" repeatCount="indefinite"/>' if animated else ''
+    return (f'<linearGradient id="{id_}" gradientUnits="userSpaceOnUse" x1="-108" y1="50" x2="428" y2="286" '
+            f'spreadMethod="repeat" gradientTransform="translate(156 68.6865671642)">{stops}{travel}</linearGradient>')
+
+def render(out, animated=True):
+    P = PALETTE
     # ---------- svg ----------
-    NCLS = 14
+    NCLS = len(GLYPH_OPACITY)
     PER = 8.0
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">']
     css = [f"@font-face{{font-family:HM;src:url(data:font/{FONTS['reg']['fmt']};base64,{FONTS['reg']['b64']}) format('{FONTS['reg']['fmt']}')}}",
            f"@font-face{{font-family:HM;font-weight:bold;src:url(data:font/{FONTS['bold']['fmt']};base64,{FONTS['bold']['b64']}) format('{FONTS['bold']['fmt']}')}}",
            "text{font-family:HM,ui-monospace,Menlo,Consolas,monospace;font-size:16.6px}",
            ".b{font-weight:bold}",
-           # one travelling wave packet = a column bobs once as it passes; two packets per 20s loop
-           f".w{{animation:rip {PER}s linear infinite}}",
+           f".w{{animation:rip {PER}s linear infinite}}" if animated else "",
            # one wave packet per loop; it leaves on the right exactly as the next enters on the left
            "@keyframes rip{0%{transform:translate(0,0);animation-timing-function:ease-in-out}"
            "4%{transform:translate(1.4px,-3.2px);animation-timing-function:ease-in-out}"
            "8%{transform:translate(-1.4px,3.2px);animation-timing-function:ease-in-out}"
            "12%{transform:translate(.7px,-1.4px);animation-timing-function:ease-in-out}"
            "16%,100%{transform:translate(0,0)}}"]
-    for i in range(NCLS):
-        t = (i + 0.5) / NCLS
-        css.append(f'.c{i}{{fill:{"url(#foil)" if P.get("light") and t > 0.5 else P["glyph"](t)}}}')
+    for i, opacity in enumerate(GLYPH_OPACITY):
+        css.append(f'.c{i}{{fill:url(#foil);fill-opacity:{opacity:g}}}')
+    if animated:
+        still = ''.join(f'.c{i}{{fill:url(#foil-still)}}' for i in range(NCLS))
+        css.append('@media(prefers-reduced-motion:reduce){.w{animation:none}' + still + '}')
     o.append('<style>' + ''.join(css) + '</style>')
     o.append('<defs><clipPath id="clip"><rect width="%d" height="%d" rx="8"/></clipPath>'
              '<filter id="g" x="-80%%" y="-80%%" width="260%%" height="260%%"><feGaussianBlur stdDeviation="2.4" result="b"/>'
              '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
              '<linearGradient id="bev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>'
              '<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
-             '<linearGradient id="foil" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="180" y2="90" spreadMethod="reflect">'
-             '<stop offset="0" stop-color="#9a6508"/><stop offset=".35" stop-color="#e3a91c"/><stop offset=".55" stop-color="#ffe17a"/>'
-             '<stop offset=".7" stop-color="#e8b02a"/><stop offset="1" stop-color="#a86f0a"/></linearGradient></defs>' % (W, H))
+             % (W, H) + foil('foil', animated) + (foil('foil-still') if animated else '') + '</defs>')
     o.append('<g clip-path="url(#clip)">')
     o.append(f'<rect width="{W}" height="{H}" fill="{P["bg"]}"/>')
-    if P.get('light'):   # glow image defined once; each wave group shows its own slice so the halo ripples with the glyphs
-        o.append(f'<defs><image id="gl-original" href="data:image/png;base64,{GLOW}" width="{W}" height="{ORIGINAL_ROWS * CH}" preserveAspectRatio="none"/><g id="gl"><use href="#gl-original"/><use href="#gl-original" transform="translate(0 {2 * ORIGINAL_ROWS * CH}) scale(1 -1)"/></g></defs>')
 
     # marble glyphs, grouped by column and 4-row band so each group can ride the wave
     BAND = 4
@@ -130,18 +131,9 @@ def render(P, OUT):
                 if gi == 0: continue
                 cls = min(NCLS - 1, int(max(v, 0.2) * NCLS))
                 items.append(f'<text x="{c*CW}" y="{r*CH+15}" class="c{cls}">{html.escape(GLYPHS[gi])}</text>')
-            glow = ''
-            if P.get('light'):
-                near = any(marble(rr, cc) > 0.45
-                           for rr in range(max(0, b0 - 1), min(ROWS, b0 + BAND + 1))
-                           for cc in range(max(0, c - 2), min(COLS, c + 3)))
-                if near:
-                    k = f'k{c}_{b0}'
-                    glow = (f'<clipPath id="{k}"><rect x="{c*CW}" y="{b0*CH}" width="{CW}" height="{BAND*CH}"/></clipPath>'
-                            f'<use href="#gl" clip-path="url(#{k})"/>')
-            if not items and not glow: continue
-            delay = -(PER * (1 - c / COLS)) + 0.35 * math.sin(b0 * 0.45)   # curved front; seamless wrap right -> left
-            o.append(f'<g class="w" style="animation-delay:{delay:.3f}s">' + glow + ''.join(items) + '</g>')
+            if not items: continue
+            delay = -(PER * (1 - c / COLS)) + 0.35 * math.sin(b0 * 0.45)
+            o.append(f'<g class="w" style="animation-delay:{delay:.3f}s">' + ''.join(items) + '</g>')
 
     # tagline
     def T(x, y, s, fill, bold=False, size=None, extra=''):
@@ -204,8 +196,8 @@ def render(P, OUT):
     o.append(T(L0 * CW, footer_y + 14, 'TOKSCALE / AI CODING USAGE', P['title'], True, 19))
     o.append(T(L0 * CW, footer_y + 40, usage, P['tag'], False, 18))
     o.append('</g></svg>')
-    open(OUT, 'w').write('\n'.join(o))
-    print(OUT, W, H, weeks, 'weeks', total, os.path.getsize(OUT), 'bytes')
+    Path(out).write_text('\n'.join(o), encoding='utf-8')
+    print(out, W, H, weeks, 'weeks', total, os.path.getsize(out), 'bytes')
 
-render(THEMES['dark'], OUT)
-if len(sys.argv) > 3: render(THEMES['light'], sys.argv[3])
+render(OUT)
+if len(sys.argv) > 3: render(sys.argv[3], animated=False)
