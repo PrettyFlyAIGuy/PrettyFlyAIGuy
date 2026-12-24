@@ -111,12 +111,12 @@ def render(out, animated=True):
         still = ''.join(f'.c{i}{{fill:url(#foil-still)}}' for i in range(NCLS))
         css.append('@media(prefers-reduced-motion:reduce){.w{animation:none}' + still + '}')
     o.append('<style>' + ''.join(css) + '</style>')
-    o.append('<defs><clipPath id="clip"><rect width="%d" height="%d" rx="8"/></clipPath>'
+    o.append('<defs><clipPath id="clip"><path d="M0 8a8 8 0 0 1 8-8H%d a8 8 0 0 1 8 8V%dH0z"/></clipPath>'
              '<filter id="g" x="-80%%" y="-80%%" width="260%%" height="260%%"><feGaussianBlur stdDeviation="2.4" result="b"/>'
              '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
              '<linearGradient id="bev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>'
              '<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>'
-             % (W, H) + foil('foil', animated) + (foil('foil-still') if animated else '') + '</defs>')
+             % (W - 8, H) + foil('foil', animated) + (foil('foil-still') if animated else '') + '</defs>')
     o.append('<g clip-path="url(#clip)">')
     o.append(f'<rect width="{W}" height="{H}" fill="{P["bg"]}"/>')
 

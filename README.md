@@ -1,11 +1,7 @@
-<p align="center">
-<a href="https://tokscale.ai/u/rdyplayerB"><picture>
-<source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/hero-still.svg?v=holographic-lifted">
-<img src="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/hero.svg?v=holographic-lifted" width="100%" alt="Pretty fly for an AI guy. Zero-to-one builder. Contribution graph and Tokscale AI coding usage.">
-</picture></a>
-</p>
+<p align="center"><a href="https://tokscale.ai/u/rdyplayerB"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/hero-still.svg?v=holographic-cards"><img src="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/hero.svg?v=holographic-cards" width="100%" align="top" alt="Pretty fly for an AI guy. Zero-to-one builder. Contribution graph and Tokscale AI coding usage."></picture></a><a href="https://harnes.app"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/cards-left-still.svg?v=1"><img src="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/cards-left.svg?v=1" width="50%" align="top" alt="harNES, an 8-bit agent console for Claude Code and Codex"></picture></a><a href="https://mochisoft.studio"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/cards-right-still.svg?v=1"><img src="https://raw.githubusercontent.com/PrettyFlyAIGuy/PrettyFlyAIGuy/refs/heads/main/assets/cards-right.svg?v=1" width="50%" align="top" alt="mochisoft studio. Software that sticks."></picture></a></p>
 
 <p align="center">
+Making <a href="https://harnes.app">harnes.app</a> and <a href="https://mochisoft.studio">mochisoft.studio</a><br>
 Building at <a href="https://quip.network">quip.network</a> and <a href="https://burner.pro">burner.pro</a><br>
 Previously at <a href="https://0x.org">0x.org</a> and <a href="https://matcha.xyz">matcha.xyz</a><br>
 Artist behind <a href="https://opensea.io/collection/qft-quantum-echoes">Quantum Echoes</a>, the #1 ETH art collection on OpenSea<br>
