@@ -139,7 +139,7 @@ def render(out, animated=True):
     def T(x, y, s, fill, bold=False, size=None, extra=''):
         st = f' style="font-size:{size}px"' if size else ''
         return f'<text x="{x}" y="{y}" fill="{fill}"{st}{" class=\"b\"" if bold else ""}{extra}>{html.escape(s)}</text>'
-    title = 'PRETTY FLY FOR AN AI GUY.'
+    title = 'rdyplayerB'
     tag = 'zero-to-one builder'
     title_size, tag_size = 27, 19
     # DejaVu Sans Mono uses a 0.602em advance.
